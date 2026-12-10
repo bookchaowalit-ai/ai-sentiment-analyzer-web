@@ -14,6 +14,13 @@ html, body { margin: 0; background: var(--as-bg); }
 .tl-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
 .tl-reading p { margin: 0; color: var(--as-muted); font-size: 14px; line-height: 1.6; }
 .tl-count { font-variant-numeric: tabular-nums; }
+/* Sample chips sit under the field: 44px tap targets, one row that wraps on phones. */
+.tl-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tl-samples-label { margin-right: 4px; color: var(--as-muted); font-size: 14px; font-weight: 600; }
+.tl-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--as-field-line); border-radius: 980px; background: var(--as-surface); color: var(--as-fg); font-size: 15px; cursor: pointer; }
+.tl-chip:hover { background: var(--as-hover); }
+.tl-chip[aria-pressed="true"] { border-color: var(--as-fg); background: var(--as-fg); color: var(--as-bg); }
+.tl-sample { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--as-muted); font-size: 14px; }
 /* Windows contrast themes drop the pill tint: an edge keeps each pill readable as a pill. */
 @media (forced-colors: active) { .as-pill { border: 1px solid CanvasText; } }
 /* Matched words sit one level under "Words that counted", so they are h4s styled like the shell's row titles. */

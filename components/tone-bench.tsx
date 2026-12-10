@@ -4,7 +4,15 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { Pill, type Tone } from "@/components/app-shell";
 import { analyze, type Analysis, type Label } from "@/lib/sentiment";
 
-export const SAMPLE = "The fix was not easy, but the team was really helpful.";
+/** Sample sentences offered as tap chips. Each one is read on the server and in the browser alike. */
+export const SAMPLES = {
+  positive: { label: "Positive", text: "The support team was helpful, and setting it up was really easy." },
+  negative: { label: "Negative", text: "This update is terrible, slow and broken." },
+  mixed: { label: "Mixed", text: "The app is fast, clear and easy, but the login is slow and the sync is buggy." },
+} as const;
+export const SAMPLE = SAMPLES.mixed.text;
+type SampleKey = keyof typeof SAMPLES;
+const SAMPLE_KEYS = Object.keys(SAMPLES) as SampleKey[];
 
 const LABELS: Record<Exclude<Label, "empty">, { text: string; tone: Tone }> = {
   positive: { text: "Positive", tone: "green" },
@@ -16,8 +24,10 @@ const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${M
 
 /** The interactive part of the page: the text field, the reading and the matched words. */
 export function ToneBench() {
-  const [text, setText] = useState("");
-  const [result, setResult] = useState<Analysis | null>(null);
+  // The first reading is the mixed sample, computed up front so the server HTML already shows a result.
+  const [text, setText] = useState<string>(SAMPLE);
+  const [sample, setSample] = useState<SampleKey | null>("mixed");
+  const [result, setResult] = useState<Analysis | null>(() => analyze(SAMPLE));
   const field = useRef<HTMLTextAreaElement>(null);
   const fieldId = useId();
   const countId = useId();
@@ -27,14 +37,14 @@ export function ToneBench() {
     event.preventDefault();
     read(text);
   };
-  const trySample = () => {
-    setText(SAMPLE);
-    read(SAMPLE);
-    // The sample button hides once the field has text, so keep focus on the field it filled.
-    field.current?.focus();
+  const pickSample = (key: SampleKey) => {
+    setText(SAMPLES[key].text);
+    setSample(key);
+    read(SAMPLES[key].text);
   };
   const clear = () => {
     setText("");
+    setSample(null);
     setResult(null);
     field.current?.focus();
   };
@@ -50,15 +60,22 @@ export function ToneBench() {
             value={text}
             rows={4}
             aria-describedby={countId}
-            onChange={(event) => { setText(event.target.value); setResult(null); }}
+            onChange={(event) => { setText(event.target.value); setSample(null); setResult(null); }}
             placeholder="Paste or type a sentence, for example a review or a support reply."
           />
         </label>
+        {/* Tap chips fill the field and read it at once; they replace whatever is in the field. */}
+        <div className="tl-samples" role="group" aria-label="Try a sample">
+          <span className="tl-samples-label" aria-hidden="true">Try a sample</span>
+          {SAMPLE_KEYS.map((key) => (
+            <button key={key} type="button" className="tl-chip" aria-pressed={sample === key} onClick={() => pickSample(key)}>
+              {SAMPLES[key].label}
+            </button>
+          ))}
+        </div>
         <div className="as-composer-foot">
           <p id={countId} className="as-composer-note"><span className="tl-count">{text.length}</span> characters · stays in this browser</p>
           <div className="as-composer-actions">
-            {/* Only offered on an empty field, so the sample never overwrites what the user wrote. */}
-            {text.trim() ? null : <button type="button" className="as-plain" onClick={trySample}>Try a sample</button>}
             {text ? <button type="button" className="as-plain" onClick={clear}>Clear</button> : null}
             <button type="submit" className="as-button">Read tone</button>
           </div>
@@ -67,7 +84,7 @@ export function ToneBench() {
 
       <section aria-labelledby="reading-title" aria-live="polite">
         <h2 id="reading-title" className="as-sr">Reading</h2>
-        <Reading result={result} text={text} />
+        <Reading result={result} text={text} isSample={sample !== null} />
       </section>
     </div>
   );
@@ -76,9 +93,9 @@ export function ToneBench() {
 /** True when the text has letters, just none the a–z word list can read (Thai, Cyrillic, accented-only…). */
 const hasOtherLetters = (text: string) => /\p{L}/u.test(text);
 
-function Reading({ result, text }: { result: Analysis | null; text: string }) {
+function Reading({ result, text, isSample }: { result: Analysis | null; text: string; isSample: boolean }) {
   if (result === null) {
-    return <div className="as-list as-empty"><strong>Nothing read yet</strong>{text.trim() ? "Choose Read tone to read your text." : "Type or paste a sentence and choose Read tone, or try the sample."}</div>;
+    return <div className="as-list as-empty"><strong>Nothing read yet</strong>{text.trim() ? "Choose Read tone to read your text." : "Type or paste a sentence and choose Read tone, or pick a sample below."}</div>;
   }
   if (result.label === "empty" && hasOtherLetters(text)) {
     return <div className="as-list as-empty"><strong>No English words to read</strong>The word list only covers English words written in a–z, so this text has nothing it can score. Try the same idea as an English sentence.</div>;
@@ -92,6 +109,7 @@ function Reading({ result, text }: { result: Analysis | null; text: string }) {
       <div className="tl-reading">
         <div className="tl-reading-head">
           <h3 className="as-sr">Tone</h3>
+          {isSample ? <span className="tl-sample"><Pill tone="outline">Sample</Pill> Type your own text to replace it.</span> : null}
           <Pill tone={label.tone}>{label.text}</Pill>
           <span className="tl-count">Score {signed(result.score)}</span>
         </div>
