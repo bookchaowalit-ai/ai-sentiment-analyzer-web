@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import RootLayout from "@/app/layout";
-import { SAMPLE } from "@/components/tone-bench";
+import { SAMPLE, SAMPLES } from "@/components/tone-bench";
+import { analyze } from "@/lib/sentiment";
 
 vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "font-geist" }) }));
 
@@ -38,9 +39,12 @@ afterEach(() => {
 });
 
 describe("Tone Lab on the App shell", () => {
-  it("opens with the field, an empty reading and honest method copy", () => {
+  it("opens with the sample already read and honest method copy", () => {
     expect($("h1")?.textContent).toBe("Read the tone of a sentence");
-    expect($(".as-empty")?.textContent).toContain("Nothing read yet");
+    expect(($("textarea") as HTMLTextAreaElement).value).toBe(SAMPLE);
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Neutral");
+    expect($(".tl-sample")?.textContent).toContain("Sample");
+    expect($(".as-empty")).toBeNull();
     expect(host.textContent).toContain("heuristic, not a trained model");
     expect(host.textContent).toContain("Nothing you type is sent anywhere");
     expect([...host.querySelectorAll("#how-title + .as-list h3")].map((h) => h.textContent)).toEqual(["Word weights", "Negators", "Intensifiers", "Contrast"]);
@@ -51,11 +55,33 @@ describe("Tone Lab on the App shell", () => {
     expect(host.querySelector("button:disabled")).toBeNull();
   });
 
+  it("server-renders the sample reading so the first paint already shows a result", () => {
+    const html = renderToString(<Home />);
+    expect(html).toContain("Words that counted");
+    expect(html).toContain("Sample");
+    expect(html).not.toContain("Nothing read yet");
+  });
+
+  it("hydrates the server HTML with the same sample reading and no mismatch", () => {
+    const html = renderToString(<Home />);
+    const target = document.createElement("div");
+    target.innerHTML = html;
+    document.body.append(target);
+    const onRecoverableError = vi.fn();
+    let hydrated: Root | undefined;
+    act(() => { hydrated = hydrateRoot(target, <Home />, { onRecoverableError }); });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(target.querySelector(".tl-reading-head > .as-pill")?.textContent).toBe("Neutral");
+    expect(target.querySelector(".tl-sample")).not.toBeNull();
+    act(() => hydrated?.unmount());
+    target.remove();
+  });
+
   it("reads a typed sentence and lists every word that counted", () => {
     type("I love this, it is really good");
     expect($(".as-composer-note")?.textContent).toBe("30 characters · stays in this browser");
     submit();
-    expect($(".tl-reading .as-pill")?.textContent).toBe("Positive");
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Positive");
     expect($(".tl-reading")?.textContent).toContain("Words counted2 of 7");
     const rows = [...host.querySelectorAll(".tl-words .as-row")].map((row) => row.textContent);
     expect(rows).toEqual(["lovebase weight+3", "goodreally ×1.5+3"]);
@@ -67,16 +93,17 @@ describe("Tone Lab on the App shell", () => {
   it("shows negative and neutral readings without inventing evidence", () => {
     type("This is terrible");
     submit();
-    expect($(".tl-reading .as-pill")?.textContent).toBe("Negative");
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Negative");
     expect($(".tl-words .as-pill")?.textContent).toBe("−3");
     type("The meeting is on Tuesday");
     submit();
-    expect($(".tl-reading .as-pill")?.textContent).toBe("Neutral");
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Neutral");
     expect(host.textContent).toContain("absence of evidence, not a verdict");
     expect($(".tl-words")).toBeNull();
   });
 
   it("explains an empty submit instead of disabling the button", () => {
+    type("");
     submit();
     expect($(".as-empty")?.textContent).toContain("No words to read");
   });
@@ -91,25 +118,48 @@ describe("Tone Lab on the App shell", () => {
     expect($(".as-empty")?.textContent).toContain("No words to read");
   });
 
-  it("never overwrites the user's text with the sample", () => {
+  it("typing replaces the sample and drops its label", () => {
     type("My own draft");
-    expect(button("Try a sample")).toBeUndefined();
+    expect($(".tl-sample")).toBeNull();
+    expect(host.querySelector('.tl-chip[aria-pressed="true"]')).toBeNull();
     expect($(".as-empty")?.textContent).toContain("Choose Read tone to read your text.");
     expect(($("textarea") as HTMLTextAreaElement).value).toBe("My own draft");
     press(button("Clear")!);
-    expect(button("Try a sample")).toBeDefined();
+    expect(button("Clear")).toBeUndefined();
   });
 
-  it("tries the sample and clears back to the empty state", () => {
-    press(button("Try a sample")!);
-    expect(($("textarea") as HTMLTextAreaElement).value).toBe(SAMPLE);
-    expect(document.activeElement).toBe($("textarea"));
-    expect($(".tl-reading .as-pill")?.textContent).toBe("Positive");
-    expect(host.textContent).toContain("after “but” ×1.5");
+  it("each sample chip reads as its name says under the real analyzer", () => {
+    const expected = {
+      positive: { label: "positive", pill: "Positive" },
+      negative: { label: "negative", pill: "Negative" },
+      mixed: { label: "neutral", pill: "Neutral" },
+    } as const;
+    for (const key of Object.keys(SAMPLES) as (keyof typeof SAMPLES)[]) {
+      expect(analyze(SAMPLES[key].text).label).toBe(expected[key].label);
+      press(button(SAMPLES[key].label)!);
+      expect(($("textarea") as HTMLTextAreaElement).value).toBe(SAMPLES[key].text);
+      expect($(".tl-reading-head > .as-pill")?.textContent).toBe(expected[key].pill);
+    }
+  });
+
+  it("sample chips fill the field, read it at once and mark the active one", () => {
+    const chip = (label: string) => button(label)!;
+    expect(chip("Mixed").getAttribute("aria-pressed")).toBe("true");
+    press(chip("Negative"));
+    expect(($("textarea") as HTMLTextAreaElement).value).toBe(SAMPLES.negative.text);
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Negative");
+    expect($(".tl-words .as-pill")?.textContent).toBe("−3");
+    expect(chip("Negative").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Mixed").getAttribute("aria-pressed")).toBe("false");
+    press(chip("Positive"));
+    expect(($("textarea") as HTMLTextAreaElement).value).toBe(SAMPLES.positive.text);
+    expect($(".tl-reading-head > .as-pill")?.textContent).toBe("Positive");
+    expect(host.textContent).toContain("Sample");
     press(button("Clear")!);
     expect(($("textarea") as HTMLTextAreaElement).value).toBe("");
     expect(button("Clear")).toBeUndefined();
     expect($(".as-empty")?.textContent).toContain("Nothing read yet");
+    expect(host.querySelector('.tl-chip[aria-pressed="true"]')).toBeNull();
   });
 });
 
