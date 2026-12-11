@@ -41,61 +41,92 @@ html, body { margin: 0; background: var(--as-bg); }
 .tl-marked-key { margin: 8px 0 0; color: var(--as-muted); font-size: 13px; line-height: 1.8; }
 @media (forced-colors: active) { .tl-bar-track, .tl-bar-marker { forced-color-adjust: none; } .tl-bar-track { border: 1px solid CanvasText; } .tl-bar-marker { background: CanvasText; border-color: Canvas; } }
 
-/* ── Mood spectrum (2026-12-11) ──────────────────────────────────────────────────────────────────────────────
-   Tone Lab reads as an instrument on a charcoal bench: the red → grey → green spectrum is the brand line, cut into
-   seven steps for the word weights −3 … +3. Space Grotesk for text, Space Mono for scores and counts. The page is
-   charcoal in both colour schemes (color-scheme: dark), so one set of pairs covers it. app-shell.css stays byte for
-   byte with the shell; the look is these overrides. Contrast (WCAG formula):
-   --as-fg on --as-bg 14.9, on --as-surface 13.3; --as-muted on --as-bg 7.4, on --as-surface 6.5, on --as-grey-bg 5.4;
-   links and focus ring (--tl-amber) on --as-bg 12.0; button text #1a1c1e on --as-button #eef0ec 14.9;
-   pills: green #4fd08a on #163626 6.7, red #ff8a7e on #3d1c1a 6.7, grey #c9cdd0 on #303438 7.8;
-   marked words (--as-fg on each tint) 11.5 / 13.3 / 10.9; spectrum ends on the card: red 5.4, grey 5.8, green 7.8;
-   field edges (--as-field-line) 4.5 on --as-bg and 4.0 on --as-surface. */
+/* ── Litmus lab (2026-12-11, round 2) ───────────────────────────────────────────────────────────────────────
+   Tone Lab is a bright lab bench: white graph-paper page, ink type, and the tone read like a litmus test. The
+   seven-step red → grey → green scale lives only where it measures something (the pH-chart tone bar, the word marks)
+   and in the small litmus-strip logo; the header ends in a monochrome ink ruler marked −3 … +3 instead of a colour
+   strip. Instrument Serif for the brand and titles, Instrument Sans for text, Space Mono for scores and counts.
+   One light theme in both colour schemes (color-scheme: light). app-shell.css stays byte for byte with the shell.
+   Contrast (WCAG formula): --as-fg on --as-bg 17.0, on white 18.0; --as-muted on --as-bg 7.4, on white 7.8, on
+   --as-grey-bg 6.8, on a grid line 6.5; links and focus (--tl-litmus) on white 7.5, on --as-bg 7.1; button text white on
+   ink 18.0; pills: green #1b6b3c on #e2f3e8 5.7, red #a3271c on #fbe6e3 6.1, grey #4d545b on #eceff1 6.7, amber 6.4;
+   marked words (--as-fg on each tint) 15.6 / 15.0 / 15.6; underline colours on their tints 5.7 / 6.1 / 6.7;
+   spectrum on white: red end 5.4, grey middle 3.2, green end 5.4 (graphics need 3:1); field edges 4.3 on white. */
 :root, :root:root {
-  --as-bg: #1a1c1e; --as-surface: #232629; --as-fg: #eef0ec; --as-muted: #a6abab; --as-line: #3a3e42; --as-field-line: #7d8387;
-  --as-hover: rgb(255 255 255 / 6%); --as-selected: #2e3236; --as-accent: #ffd27a; --as-button: #eef0ec; --as-button-hover: #ffffff;
-  --as-focus: #ffd27a; --as-danger: #ff8a7e;
-  --as-green: #4fd08a; --as-green-bg: #163626; --as-amber: #ffd27a; --as-amber-bg: #3a2e12; --as-grey: #c9cdd0; --as-grey-bg: #303438;
-  --as-red: #ff8a7e; --as-red-bg: #3d1c1a; --as-shadow: none;
-  --as-font: var(--font-grotesk), "Segoe UI", system-ui, sans-serif;
+  --as-bg: #f7f9fa; --as-surface: #ffffff; --as-fg: #14171b; --as-muted: #4b535a; --as-line: #d3d9de; --as-field-line: #737b83;
+  --as-hover: rgb(20 23 27 / 5%); --as-selected: #eceff1; --as-accent: #1f4fae; --as-button: #14171b; --as-button-hover: #2b3138;
+  --as-focus: #1f4fae; --as-danger: #a3271c;
+  --as-green: #1b6b3c; --as-green-bg: #e2f3e8; --as-amber: #7a4d00; --as-amber-bg: #fbf0d6; --as-grey: #4d545b; --as-grey-bg: #eceff1;
+  --as-red: #a3271c; --as-red-bg: #fbe6e3; --as-shadow: none;
+  --as-font: var(--font-tl-sans), "Segoe UI", system-ui, sans-serif;
+  --tl-serif: var(--font-tl-serif), Georgia, "Times New Roman", serif;
   --tl-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --tl-amber: #ffd27a;
-  /* The spectrum: −3 … +3 in seven steps, red through grey to green. */
-  --tl-n3: #ff6b5e; --tl-n2: #e98778; --tl-n1: #c4a29b; --tl-0: #9aa0a6; --tl-p1: #8fbf9f; --tl-p2: #6fcb93; --tl-p3: #4fd08a;
+  --tl-litmus: #1f4fae; --tl-grid: #e6ebef;
+  /* The spectrum: −3 … +3 in seven steps, red through grey to green, dark enough to read on white. */
+  --tl-n3: #c0392b; --tl-n2: #d0604f; --tl-n1: #c08d84; --tl-0: #8a9097; --tl-p1: #7fae8f; --tl-p2: #3f9663; --tl-p3: #1e7a44;
   --tl-spectrum: linear-gradient(90deg, var(--tl-n3) 0 14.28%, var(--tl-n2) 0 28.57%, var(--tl-n1) 0 42.85%, var(--tl-0) 0 57.14%, var(--tl-p1) 0 71.42%, var(--tl-p2) 0 85.71%, var(--tl-p3) 0);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* Signature: the spectrum strip under the header, the brand line every page hangs from. */
-.as-top { background: var(--as-bg); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--tl-spectrum); pointer-events: none; }
-.as-brand { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
-.as-brand small { color: var(--as-muted); font-family: var(--tl-mono); font-size: 12px; }
-.as-top nav a, .as-plain { border-radius: 6px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.as-page { padding-top: clamp(36px, 6vw, 64px); }
-.as-eyebrow { color: var(--tl-amber); font-family: var(--tl-mono); font-size: 13px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
-.as-intro h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
-.as-section-title { font-size: 22px; letter-spacing: -.02em; }
+/* The bench: graph paper, 24px squares, every fourth line a little stronger, like a lab notebook. */
+.as { background-color: var(--as-bg); background-image:
+  linear-gradient(var(--tl-grid) 1px, transparent 1px), linear-gradient(90deg, var(--tl-grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
 
-/* Instrument panels: 6px corners, no shadow; a step of the spectrum marks each panel's left edge. */
-.as-composer, .as-list, .tl-reading, .tl-marked { border-radius: 6px; box-shadow: none; }
-.as-composer { border-left: 4px solid var(--tl-0); }
-.as-field textarea { border-radius: 4px; font-size: 17px; }
-.as-button { border-radius: 6px; color: #1a1c1e; font-weight: 700; }
-.tl-chip { border-radius: 6px; background: transparent; }
-.tl-chip[aria-pressed="true"] { border-color: var(--as-fg); background: var(--as-fg); color: var(--as-bg); }
-.as-pill { border-radius: 4px; font-family: var(--tl-mono); font-weight: 700; letter-spacing: .02em; }
+/* Header: white, brand in serif italic after a litmus-strip logo (a paper strip with its seven test pads), and an
+   ink ruler along its foot: a hairline with tick marks, the long ticks at the ends and at the middle (−3, 0, +3). */
+.as-top { position: sticky; min-height: 64px; background: var(--as-surface); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; pointer-events: none; background:
+  linear-gradient(var(--as-fg), var(--as-fg)) 0 0 / 100% 2px no-repeat,
+  linear-gradient(90deg, var(--as-fg) 0 2px, transparent 2px) 0 0 / calc(100% / 6 - .34px) 10px repeat-x,
+  repeating-linear-gradient(90deg, var(--as-fg) 0 1px, transparent 1px 12px) 0 0 / 100% 5px no-repeat; }
+.as-brand { align-items: center; gap: 10px; font-family: var(--tl-serif); font-size: 30px; font-style: italic; font-weight: 400; letter-spacing: -.01em; line-height: 1; }
+.as-brand::before { content: ""; flex: none; width: 12px; height: 38px; border: 1.5px solid var(--as-fg); border-radius: 2px; background:
+  linear-gradient(180deg, #ffffff 0 9px, var(--tl-n3) 9px 13px, var(--tl-n2) 13px 17px, var(--tl-n1) 17px 21px, var(--tl-0) 21px 25px, var(--tl-p1) 25px 29px, var(--tl-p2) 29px 33px, var(--tl-p3) 33px); }
+.as-brand small { color: var(--as-muted); font-family: var(--tl-mono); font-size: 12px; font-style: normal; letter-spacing: .02em; }
+.as-top nav a { border-radius: 0; color: var(--tl-litmus); font-family: var(--tl-mono); font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.as-plain { border-radius: 0; color: var(--tl-litmus); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.as-page { padding-top: clamp(40px, 7vw, 72px); }
+.as-eyebrow { color: var(--tl-litmus); font-family: var(--tl-mono); font-size: 13px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+.as-intro h1 { font-family: var(--tl-serif); font-size: clamp(42px, 7vw, 72px); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+.as-intro h1::first-line { font-style: italic; }
+.as-section-title { font-family: var(--tl-serif); font-size: 30px; font-weight: 400; letter-spacing: -.01em; }
+
+/* Specimen cards: white, square, a 1.5px ink edge and a hard offset shadow like a slide on the bench. */
+.as-composer, .as-list, .tl-reading, .tl-marked { border: 1.5px solid var(--as-fg); border-radius: 0; box-shadow: 4px 4px 0 var(--as-fg); background: var(--as-surface); }
+.as-field textarea { border-radius: 0; font-size: 17px; }
+.as-button { border-radius: 0; color: #ffffff; font-family: var(--tl-mono); font-weight: 700; letter-spacing: .02em; }
+.tl-chip { border-radius: 0; background: var(--as-surface); font-family: var(--tl-mono); font-size: 14px; }
+.tl-chip[aria-pressed="true"] { border-color: var(--as-fg); background: var(--as-fg); color: #ffffff; }
+.as-pill { border-radius: 0; font-family: var(--tl-mono); font-weight: 700; letter-spacing: .02em; }
 .tl-count, .tl-facts dd, .as-composer-note { font-family: var(--tl-mono); }
-.tl-reading { border-left: 4px solid var(--tl-0); }
-.tl-reading:has(.as-pill[data-tone="green"]) { border-left-color: var(--tl-p3); }
-.tl-reading:has(.as-pill[data-tone="red"]) { border-left-color: var(--tl-n3); }
+/* The reading card is labelled like a test tube: a thick top edge in the colour of the result. */
+.tl-reading { border-top: 8px solid var(--tl-0); }
+.tl-reading:has(.as-pill[data-tone="green"]) { border-top-color: var(--tl-p3); }
+.tl-reading:has(.as-pill[data-tone="red"]) { border-top-color: var(--tl-n3); }
 .tl-reading-head .tl-count { font-size: 18px; font-weight: 700; }
 .as-row .as-pill { min-width: 52px; justify-content: center; }
 
-/* The tone bar (from the 2026-12-11 fix) wears the same seven-step spectrum, so the reading and the brand line agree. */
-.tl-bar-track { height: 14px; border-radius: 3px; background: var(--tl-spectrum); }
-.tl-bar-neutral { border: 2px solid var(--as-fg); border-radius: 3px; }
-.tl-bar-marker { top: -7px; width: 8px; height: 28px; margin-left: -4px; border: 2px solid var(--as-bg); border-radius: 2px; background: var(--as-fg); }
+/* The tone bar is a pH colour chart: seven separate pads, the neutral band boxed in ink, an ink needle at the score. */
+.tl-bar-track { height: 18px; border-radius: 0; background:
+  repeating-linear-gradient(90deg, transparent 0 calc(100% / 7 - 3px), var(--as-surface) calc(100% / 7 - 3px) calc(100% / 7)),
+  var(--tl-spectrum); }
+.tl-bar-neutral { border: 2px solid var(--as-fg); border-radius: 0; }
+.tl-bar-marker { top: -8px; width: 8px; height: 34px; margin-left: -4px; border: 2px solid var(--as-surface); border-radius: 0; background: var(--as-fg); }
 .tl-bar-scale { font-family: var(--tl-mono); font-size: 12px; }
-.tl-mark { border-radius: 3px; }
-@media (forced-colors: active) { .as-top::after { background: CanvasText; } .as-composer, .tl-reading { border-left-color: CanvasText; } }
+.tl-mark { border-radius: 0; }
+
+/* Footer: the foot of the notebook page: an ink double rule, links in mono, the litmus strip lying flat at the end. */
+.as-foot { width: 100%; margin-top: 48px; padding: 18px max(clamp(16px, 4vw, 32px), calc((100% - 1120px) / 2 + 32px)) 36px; border-top: 0; align-items: center; gap: 4px 20px; background:
+  linear-gradient(var(--as-fg), var(--as-fg)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--as-fg), var(--as-fg)) 0 5px / 100% 1px no-repeat, var(--as-surface); }
+.as-foot a { color: var(--as-fg); font-family: var(--tl-mono); font-size: 13px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.as-foot a:hover { color: var(--tl-litmus); }
+.as-foot::after { content: ""; width: 84px; height: 12px; margin-left: auto; border: 1.5px solid var(--as-fg); background:
+  linear-gradient(90deg, #ffffff 0 14px, var(--tl-n3) 14px 24px, var(--tl-n2) 24px 34px, var(--tl-n1) 34px 44px, var(--tl-0) 44px 54px, var(--tl-p1) 54px 64px, var(--tl-p2) 64px 74px, var(--tl-p3) 74px); }
+@media (max-width: 560px) { .as-brand { font-size: 25px; } .as-foot::after { display: none; } .as-composer, .as-list, .tl-reading, .tl-marked { box-shadow: 3px 3px 0 var(--as-fg); } }
+@media (forced-colors: active) {
+  .as-top::after { forced-color-adjust: none; background: CanvasText; height: 2px; bottom: -2px; }
+  .as-brand::before, .as-foot::after, .tl-bar-track { forced-color-adjust: none; }
+  .tl-reading { border-top-color: CanvasText; }
+}
