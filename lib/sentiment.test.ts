@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyze, tokenize } from "./sentiment";
+import { analyze, barPosition, segments, tokenize } from "./sentiment";
 
 describe("tokenize", () => {
   it("lowercases, strips apostrophes and punctuation", () => {
@@ -81,5 +81,47 @@ describe("edge cases", () => {
   it("folds full-width letters", () => {
     expect(tokenize("ｇｏｏｄ")).toEqual(["good"]);
     expect(analyze("ｇｏｏｄ").label).toBe("positive");
+  });
+});
+
+describe("segments", () => {
+  const marks = (text: string) => segments(text, analyze(text))?.filter((piece) => piece.value !== undefined);
+
+  it("keeps the original text and marks each counted word with its value", () => {
+    const text = "The app is good, but SLOW!";
+    const pieces = segments(text, analyze(text));
+    expect(pieces?.map((piece) => piece.text).join("")).toBe(text);
+    expect(marks(text)).toEqual([
+      { text: "good", value: 1, note: "before “but” ×0.5" },
+      { text: "SLOW", value: -1.5, note: "after “but” ×1.5" },
+    ]);
+  });
+
+  it("marks the same word each time it was counted", () => {
+    expect(marks("good, not good")).toEqual([
+      { text: "good", value: 2 },
+      { text: "good", value: -2, note: "negated" },
+    ]);
+  });
+
+  it("follows tokenize() through apostrophes and full-width letters", () => {
+    expect(marks("I donʼt like ｇｏｏｄ")).toEqual([
+      { text: "like", value: -1, note: "negated" },
+      { text: "ｇｏｏｄ", value: -2, note: "negated" },
+    ]);
+  });
+
+  it("returns plain text when nothing counted", () => {
+    expect(segments("Meeting at noon", analyze("Meeting at noon"))).toEqual([{ text: "Meeting at noon" }]);
+  });
+});
+
+describe("barPosition", () => {
+  it("puts neutral in the middle and clamps strong readings to the ends", () => {
+    expect(barPosition(0)).toBe(50);
+    expect(barPosition(0.5)).toBe(75);
+    expect(barPosition(-0.25)).toBe(37.5);
+    expect(barPosition(3)).toBe(100);
+    expect(barPosition(-2)).toBe(0);
   });
 });

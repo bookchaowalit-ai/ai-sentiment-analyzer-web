@@ -79,3 +79,63 @@ export function analyze(text: string): Analysis {
   const label: Label = comparative > NEUTRAL_BAND ? "positive" : comparative < -NEUTRAL_BAND ? "negative" : "neutral";
   return { label, score, comparative, tokens: words.length, contributions };
 }
+
+/** A piece of the original text; counted words carry the value and note analyze() gave them. */
+export type Segment = { text: string; value?: number; note?: string };
+
+const APOSTROPHES = /['‘’ʼ′`]/g;
+
+/**
+ * Splits the original text into plain runs and counted words, so the page can mark each counted word
+ * where it was typed. It rebuilds the tokens character by character; if they ever differ from
+ * tokenize() (an odd Unicode case), it returns null and the page shows no marks rather than wrong ones.
+ */
+export function segments(text: string, result: Analysis): Segment[] | null {
+  const spans: { start: number; end: number; token: string }[] = [];
+  let current: { start: number; end: number; token: string } | null = null;
+  let offset = 0;
+  for (const char of text) {
+    const folded = char.normalize("NFKC").toLowerCase().replace(APOSTROPHES, "");
+    const isApostrophe = folded === "" && char !== "";
+    if (/^[a-z0-9]+$/.test(folded)) {
+      if (current) { current.token += folded; current.end = offset + char.length; }
+      else current = { start: offset, end: offset + char.length, token: folded };
+    } else if (isApostrophe) {
+      // Dropped by tokenize(), so it joins the word around it ("don't" is one word).
+      if (current) current.end = offset + char.length;
+    } else if (current) {
+      spans.push(current);
+      current = null;
+    }
+    offset += char.length;
+  }
+  if (current) spans.push(current);
+  const tokens = tokenize(text);
+  if (spans.length !== tokens.length || spans.some((span, index) => span.token !== tokens[index])) return null;
+
+  const out: Segment[] = [];
+  let cursor = 0;
+  let next = 0;
+  for (const span of spans) {
+    if (weightOf(LEXICON, span.token) === undefined) continue;
+    const contribution = result.contributions[next++];
+    if (!contribution || contribution.word !== span.token) return null;
+    if (span.start > cursor) out.push({ text: text.slice(cursor, span.start) });
+    const piece: Segment = { text: text.slice(span.start, span.end), value: contribution.value };
+    if (contribution.note) piece.note = contribution.note;
+    out.push(piece);
+    cursor = span.end;
+  }
+  if (next !== result.contributions.length) return null;
+  if (cursor < text.length) out.push({ text: text.slice(cursor) });
+  return out;
+}
+
+/** The tone bar spans −1 to +1 per word; stronger readings sit at the end. */
+export const BAR_LIMIT = 1;
+
+/** Where the per-word score sits on the bar, from 0 (most negative) to 100 (most positive). */
+export function barPosition(comparative: number): number {
+  const clamped = Math.max(-BAR_LIMIT, Math.min(BAR_LIMIT, comparative));
+  return Math.round(((clamped + BAR_LIMIT) / (2 * BAR_LIMIT)) * 1000) / 10;
+}

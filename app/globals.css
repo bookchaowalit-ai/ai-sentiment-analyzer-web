@@ -25,3 +25,18 @@ html, body { margin: 0; background: var(--as-bg); }
 @media (forced-colors: active) { .as-pill { border: 1px solid CanvasText; } }
 /* Matched words sit one level under "Words that counted", so they are h4s styled like the shell's row titles. */
 .as-row .tl-word { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+/* Tone bar: red to grey to green, the neutral band outlined, a dark marker at the per-word score (−1 to +1). */
+.tl-bar { display: grid; gap: 4px; margin: 4px 0; }
+.tl-bar-track { position: relative; height: 12px; border-radius: 980px; background: linear-gradient(90deg, var(--as-red), var(--as-grey-bg) 50%, var(--as-green)); }
+.tl-bar-neutral { position: absolute; top: -2px; bottom: -2px; border: 1px solid var(--as-field-line); border-radius: 4px; }
+.tl-bar-marker { position: absolute; top: -6px; width: 6px; height: 24px; margin-left: -3px; border: 2px solid var(--as-surface); border-radius: 4px; background: var(--as-fg); box-sizing: border-box; }
+.tl-bar-scale { display: flex; justify-content: space-between; color: var(--as-muted); font-size: 13px; }
+/* Counted words in the text: a light tint keeps body text at full contrast; the line style (solid or wavy) carries the meaning without colour. */
+.tl-marked { margin-bottom: 12px; padding: 16px; border: 1px solid var(--as-line); border-radius: 18px; background: var(--as-surface); box-shadow: var(--as-shadow); }
+.tl-marked-text { margin: 0; font-size: 17px; line-height: 1.9; overflow-wrap: anywhere; }
+.tl-mark { padding: 1px 2px; border-radius: 4px; color: var(--as-fg); text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.tl-mark[data-tone="positive"] { background: var(--as-green-bg); text-decoration-style: solid; text-decoration-color: var(--as-green); }
+.tl-mark[data-tone="negative"] { background: var(--as-red-bg); text-decoration-style: wavy; text-decoration-color: var(--as-red); }
+.tl-mark[data-tone="neutral"] { background: var(--as-grey-bg); text-decoration-style: dotted; text-decoration-color: var(--as-grey); }
+.tl-marked-key { margin: 8px 0 0; color: var(--as-muted); font-size: 13px; line-height: 1.8; }
+@media (forced-colors: active) { .tl-bar-track, .tl-bar-marker { forced-color-adjust: none; } .tl-bar-track { border: 1px solid CanvasText; } .tl-bar-marker { background: CanvasText; border-color: Canvas; } }
