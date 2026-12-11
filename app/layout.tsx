@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { SITE_URL, SOCIAL_CARD } from "@/lib/site";
 import "./globals.css";
 
-// The font variable sits on <html>: the App shell tokens live on :root and read it from there.
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// The font variables sit on <html>: the App shell tokens live on :root and read them from there.
+// Mood-spectrum type (see DESIGN.md): Space Grotesk for text, Space Mono for scores and counts.
+const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], display: "swap" });
+const spaceMono = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
 const description = "Read the tone of a sentence with a transparent word list that runs in your browser. Every counted word is shown; it is a heuristic, not a trained model.";
 
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={geistSans.variable}>
+    <html lang="en" className={`${grotesk.variable} ${spaceMono.variable}`}>
       <body>{children}</body>
     </html>
   );
