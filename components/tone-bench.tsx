@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Pill, type Tone } from "@/components/app-shell";
-import { analyze, type Analysis, type Label } from "@/lib/sentiment";
+import { analyze, barPosition, BAR_LIMIT, NEUTRAL_BAND, segments, type Analysis, type Label } from "@/lib/sentiment";
 
 /** Sample sentences offered as tap chips. Each one is read on the server and in the browser alike. */
 export const SAMPLES = {
@@ -90,6 +90,46 @@ export function ToneBench() {
   );
 }
 
+/** Negative-to-positive bar with a marker at the per-word score, the number the label comes from. */
+function ToneBar({ comparative, label }: { comparative: number; label: string }) {
+  const band = (NEUTRAL_BAND / BAR_LIMIT) * 50;
+  return (
+    <div className="tl-bar">
+      <div
+        className="tl-bar-track"
+        role="img"
+        aria-label={`Tone bar: ${label}, ${signed(comparative)} per word, on a scale from −1 (negative) through 0 (neutral) to +1 (positive).`}
+      >
+        <span className="tl-bar-neutral" style={{ left: `${50 - band}%`, width: `${2 * band}%` }} />
+        <span className="tl-bar-marker" style={{ left: `${barPosition(comparative)}%` }} />
+      </div>
+      <div className="tl-bar-scale" aria-hidden="true"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
+    </div>
+  );
+}
+
+const toneOf = (value: number) => (value > 0 ? "positive" : value < 0 ? "negative" : "neutral");
+
+/** The analysed text with each counted word marked: colour, a line style and a spoken label, so colour is never the only cue. */
+function MarkedText({ text, result }: { text: string; result: Analysis }) {
+  const pieces = segments(text, result);
+  if (!pieces) return null;
+  return (
+    <div className="tl-marked">
+      <p className="tl-marked-text">
+        {pieces.map((piece, index) => piece.value === undefined ? piece.text : (
+          <mark key={index} className="tl-mark" data-tone={toneOf(piece.value)} title={`${toneOf(piece.value)} ${signed(piece.value)}${piece.note ? ` (${piece.note})` : ""}`}>
+            {piece.text}<span className="as-sr"> ({toneOf(piece.value)} {signed(piece.value)})</span>
+          </mark>
+        ))}
+      </p>
+      <p className="tl-marked-key">
+        <span className="tl-mark" data-tone="positive">Solid underline</span> counted as positive · <span className="tl-mark" data-tone="negative">wavy underline</span> counted as negative
+      </p>
+    </div>
+  );
+}
+
 /** True when the text has letters, just none the a–z word list can read (Thai, Cyrillic, accented-only…). */
 const hasOtherLetters = (text: string) => /\p{L}/u.test(text);
 
@@ -118,6 +158,7 @@ function Reading({ result, text, isSample }: { result: Analysis | null; text: st
           <div><dt>Words counted</dt><dd>{result.contributions.length} of {result.tokens}</dd></div>
           <div><dt>Method</dt><dd>Word list, not a model</dd></div>
         </dl>
+        <ToneBar comparative={result.comparative} label={label.text} />
         <p>{result.label === "neutral" && result.contributions.length === 0
           ? "No word in this text is in the word list, so it reads as neutral. That is an absence of evidence, not a verdict."
           : "A hint, not a verdict: the label comes from the score per word, and anything between −0.05 and +0.05 reads as neutral."}</p>
@@ -125,6 +166,7 @@ function Reading({ result, text, isSample }: { result: Analysis | null; text: st
       {result.contributions.length > 0 ? (
         <div>
           <h3 className="as-section-title">Words that counted</h3>
+          <MarkedText text={text} result={result} />
           <ul className="as-list tl-words">
             {result.contributions.map((item, index) => (
               <li key={`${item.word}-${index}`} className="as-row">

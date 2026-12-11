@@ -90,6 +90,23 @@ describe("Tone Lab on the App shell", () => {
     expect($(".tl-reading")).toBeNull();
   });
 
+  it("marks counted words in the text and places the tone marker on the bar", () => {
+    type("This is terrible, but the help was great");
+    submit();
+    const marks = [...host.querySelectorAll(".tl-marked-text mark")];
+    expect(marks.map((m) => [m.getAttribute("data-tone"), m.textContent])).toEqual([
+      ["negative", "terrible (negative −1.5)"],
+      ["positive", "great (positive +3)"],
+    ]);
+    expect(marks[0].getAttribute("title")).toBe("negative −1.5 (before “but” ×0.5)");
+    expect($(".tl-marked-text")?.textContent).toBe("This is terrible (negative −1.5), but the help was great (positive +3)");
+    const result = analyze("This is terrible, but the help was great");
+    const track = $(".tl-bar-track");
+    expect(track?.getAttribute("role")).toBe("img");
+    expect(track?.getAttribute("aria-label")).toContain(`Positive, +${result.comparative} per word`);
+    expect(($(".tl-bar-marker") as HTMLElement).style.left).toBe(`${50 + result.comparative * 50}%`);
+  });
+
   it("shows negative and neutral readings without inventing evidence", () => {
     type("This is terrible");
     submit();
