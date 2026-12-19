@@ -5,13 +5,13 @@
 **One line:** a bright lab bench: white graph-paper page, ink type, and each reading done like a litmus test.
 
 Round 1 (charcoal bench with a spectrum strip under the header) looked like chat-playground and polyglot: dark page,
-multicolour strip, dark cards. Round 2 moves Tone Lab to a light bench and takes the colour strip out of the
-chrome; the red → grey → green scale now appears only where it measures something (the tone bar, the word marks)
-and in the small litmus-strip logo. Model Bench stays the one dark site of the three; polyglot is a daylight stadium.
+multicolour strip, dark cards. Round 2 makes the light bench the default look (the charcoal bench stays as the dark scheme) and
+turns the colour strip into a thin ruler line; otherwise the red → grey → green scale appears only where it measures
+something (the tone bar, the word marks) and in the small litmus-strip logo. Model Bench stays the one dark site of the three; polyglot is a daylight stadium.
 
 The page uses the shared App shell pieces (`app/app-shell.css`, kept byte for byte); the look is the token
-overrides and `.tl-*` rules at the end of `app/globals.css`. One light theme in both colour schemes
-(`color-scheme: light`), so one set of colour pairs covers every visitor.
+overrides and `.tl-*` rules at the end of `app/globals.css`. Light is the white bench; visitors who prefer dark
+(`prefers-color-scheme: dark`) get the charcoal bench: the same layout and signature on the round 1 palette.
 
 ## Type
 
@@ -29,12 +29,15 @@ buttons, chips, links and the tone-bar scale.
 - Field edges `#737b83`: 4.3 on white.
 - Spectrum, seven steps for the word weights −3 … +3, dark enough for white: `#c0392b`, `#d0604f`, `#c08d84`,
   `#8a9097`, `#7fae8f`, `#3f9663`, `#1e7a44` (ends 5.4 on white, middle grey 3.2; never the only cue).
+- Dark scheme (charcoal bench): page `#1a1c1e`, grid `#212427`, cards `#232629`; text `#eef0ec` 14.9 / 13.3; muted
+  `#a6abab` 7.4 / 6.5; links and focus amber `#ffd27a` 12.0 / 10.7; button `#eef0ec` with `#1a1c1e` text 14.9;
+  pills 6.7 / 6.7 / 7.8; spectrum `#ff6b5e`, `#e98778`, `#c4a29b`, `#9aa0a6`, `#8fbf9f`, `#6fcb93`, `#4fd08a`.
 
 ## Signature
 
 - **Litmus-strip logo:** before the serif-italic name, a small paper strip with its seven test pads (CSS).
-- **Ink ruler under the header** instead of a colour strip: a 2px ink rule with small ticks and long ticks that
-  divide it into six (−3 … +3).
+- **Ruler under the header:** the red-grey-green brand line (the seven-step spectrum, 3px) with small ink ticks
+  hanging from it and long ticks that divide it into six (−3 … +3).
 - **pH chart tone bar:** the tone bar is seven separate pads, the neutral band boxed in ink, an ink needle at the
   score. The reading card wears a thick top edge in the colour of its label (red, grey or green; `:has()`).
 - **Specimen cards:** square, ink-edged, with a hard offset shadow like slides on the bench.
