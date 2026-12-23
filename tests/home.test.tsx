@@ -8,7 +8,7 @@ import RootLayout from "@/app/layout";
 import { SAMPLE, SAMPLES } from "@/components/tone-bench";
 import { analyze } from "@/lib/sentiment";
 
-vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "font-geist" }) }));
+vi.mock("next/font/google", () => ({ Space_Grotesk: () => ({ variable: "font-grotesk" }), Space_Mono: () => ({ variable: "font-mono" }) }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -197,9 +197,9 @@ describe("layout and metadata", () => {
     vi.unstubAllEnvs();
   });
 
-  it("uses Geist on <html>", () => {
+  it("puts Space Grotesk and Space Mono on <html>", () => {
     const html = renderToString(<RootLayout><p>child</p></RootLayout>);
-    expect(html).toContain('<html lang="en" class="font-geist">');
+    expect(html).toContain('<html lang="en" class="font-grotesk font-mono">');
   });
 
   it("defaults to the site's own domain when NEXT_PUBLIC_SITE_URL is unset", async () => {

@@ -40,3 +40,68 @@ html, body { margin: 0; background: var(--as-bg); }
 .tl-mark[data-tone="neutral"] { background: var(--as-grey-bg); text-decoration-style: dotted; text-decoration-color: var(--as-grey); }
 .tl-marked-key { margin: 8px 0 0; color: var(--as-muted); font-size: 13px; line-height: 1.8; }
 @media (forced-colors: active) { .tl-bar-track, .tl-bar-marker { forced-color-adjust: none; } .tl-bar-track { border: 1px solid CanvasText; } .tl-bar-marker { background: CanvasText; border-color: Canvas; } }
+
+/* ── Mood spectrum (2026-12-11) ──────────────────────────────────────────────────────────────────────────────
+   Tone Lab reads as an instrument on a charcoal bench: the red → grey → green spectrum is the brand line, cut into
+   seven steps for the word weights −3 … +3. Space Grotesk for text, Space Mono for scores and counts. The page is
+   charcoal in both colour schemes (color-scheme: dark), so one set of pairs covers it. app-shell.css stays byte for
+   byte with the shell; the look is these overrides. Contrast (WCAG formula):
+   --as-fg on --as-bg 14.9, on --as-surface 13.3; --as-muted on --as-bg 7.4, on --as-surface 6.5, on --as-grey-bg 5.4;
+   links and focus ring (--tl-amber) on --as-bg 12.0; button text #1a1c1e on --as-button #eef0ec 14.9;
+   pills: green #4fd08a on #163626 6.7, red #ff8a7e on #3d1c1a 6.7, grey #c9cdd0 on #303438 7.8;
+   marked words (--as-fg on each tint) 11.5 / 13.3 / 10.9; spectrum ends on the card: red 5.4, grey 5.8, green 7.8;
+   field edges (--as-field-line) 4.5 on --as-bg and 4.0 on --as-surface. */
+:root, :root:root {
+  --as-bg: #1a1c1e; --as-surface: #232629; --as-fg: #eef0ec; --as-muted: #a6abab; --as-line: #3a3e42; --as-field-line: #7d8387;
+  --as-hover: rgb(255 255 255 / 6%); --as-selected: #2e3236; --as-accent: #ffd27a; --as-button: #eef0ec; --as-button-hover: #ffffff;
+  --as-focus: #ffd27a; --as-danger: #ff8a7e;
+  --as-green: #4fd08a; --as-green-bg: #163626; --as-amber: #ffd27a; --as-amber-bg: #3a2e12; --as-grey: #c9cdd0; --as-grey-bg: #303438;
+  --as-red: #ff8a7e; --as-red-bg: #3d1c1a; --as-shadow: none;
+  --as-font: var(--font-grotesk), "Segoe UI", system-ui, sans-serif;
+  --tl-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --tl-amber: #ffd27a;
+  /* The spectrum: −3 … +3 in seven steps, red through grey to green. */
+  --tl-n3: #ff6b5e; --tl-n2: #e98778; --tl-n1: #c4a29b; --tl-0: #9aa0a6; --tl-p1: #8fbf9f; --tl-p2: #6fcb93; --tl-p3: #4fd08a;
+  --tl-spectrum: linear-gradient(90deg, var(--tl-n3) 0 14.28%, var(--tl-n2) 0 28.57%, var(--tl-n1) 0 42.85%, var(--tl-0) 0 57.14%, var(--tl-p1) 0 71.42%, var(--tl-p2) 0 85.71%, var(--tl-p3) 0);
+  color-scheme: dark;
+}
+
+/* Signature: the spectrum strip under the header, the brand line every page hangs from. */
+.as-top { background: var(--as-bg); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--tl-spectrum); pointer-events: none; }
+.as-brand { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.as-brand small { color: var(--as-muted); font-family: var(--tl-mono); font-size: 12px; }
+.as-top nav a, .as-plain { border-radius: 6px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.as-page { padding-top: clamp(36px, 6vw, 64px); }
+.as-eyebrow { color: var(--tl-amber); font-family: var(--tl-mono); font-size: 13px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+.as-intro h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+.as-section-title { font-size: 22px; letter-spacing: -.02em; }
+
+/* Instrument panels: 6px corners, no shadow; a step of the spectrum marks each panel's left edge. */
+.as-composer, .as-list, .tl-reading, .tl-marked { border-radius: 6px; box-shadow: none; }
+.as-composer { border-left: 4px solid var(--tl-0); }
+.as-field textarea { border-radius: 4px; font-size: 17px; }
+.as-button { border-radius: 6px; color: #1a1c1e; font-weight: 700; }
+.tl-chip { border-radius: 6px; background: transparent; }
+.tl-chip[aria-pressed="true"] { border-color: var(--as-fg); background: var(--as-fg); color: var(--as-bg); }
+.as-pill { border-radius: 4px; font-family: var(--tl-mono); font-weight: 700; letter-spacing: .02em; }
+.tl-count, .tl-facts dd, .as-composer-note { font-family: var(--tl-mono); }
+.tl-reading { border-left: 4px solid var(--tl-0); }
+.tl-reading:has(.as-pill[data-tone="green"]) { border-left-color: var(--tl-p3); }
+.tl-reading:has(.as-pill[data-tone="red"]) { border-left-color: var(--tl-n3); }
+.tl-reading-head .tl-count { font-size: 18px; font-weight: 700; }
+.as-row .as-pill { min-width: 52px; justify-content: center; }
+
+/* The tone bar (from the 2026-12-11 fix) wears the same seven-step spectrum, so the reading and the brand line agree. */
+.tl-bar-track { height: 14px; border-radius: 3px; background: var(--tl-spectrum); }
+.tl-bar-neutral { border: 2px solid var(--as-fg); border-radius: 3px; }
+.tl-bar-marker { top: -7px; width: 8px; height: 28px; margin-left: -4px; border: 2px solid var(--as-bg); border-radius: 2px; background: var(--as-fg); }
+.tl-bar-scale { font-family: var(--tl-mono); font-size: 12px; }
+.tl-mark { border-radius: 3px; }
+/* Contrast themes: the rules above come after the forced-colors block near the top, so the marker gets its system
+   colours back here (it keeps forced-color-adjust: none from that block). */
+@media (forced-colors: active) {
+  .as-top::after { background: CanvasText; }
+  .as-composer, .tl-reading { border-left-color: CanvasText; }
+  .tl-bar-marker { background: CanvasText; border-color: Canvas; }
+}
