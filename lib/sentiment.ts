@@ -15,7 +15,7 @@ export const LEXICON: Record<string, number> = {
   failed: -2, wrong: -1, problem: -1, problems: -1, worried: -1, late: -1, boring: -2, crash: -2,
 };
 
-export const NEGATORS = new Set(["not", "no", "never", "none", "nobody", "nothing", "neither", "nor", "cannot", "without", "dont", "doesnt", "didnt", "isnt", "wasnt", "arent", "wont", "cant", "couldnt", "shouldnt"]);
+export const NEGATORS = new Set(["not", "no", "never", "none", "nobody", "nothing", "neither", "nor", "cannot", "without", "dont", "doesnt", "didnt", "isnt", "wasnt", "arent", "wont", "cant", "couldnt", "shouldnt", "wouldnt", "werent", "havent", "hasnt", "hadnt", "mustnt", "neednt", "aint"]);
 export const INTENSIFIERS: Record<string, number> = { very: 1.5, really: 1.5, so: 1.3, extremely: 2, super: 1.5, totally: 1.5, quite: 1.2, slightly: 0.5, somewhat: 0.7 };
 
 export const CONTRASTS = new Set(["but", "however", "yet", "although", "though"]);
