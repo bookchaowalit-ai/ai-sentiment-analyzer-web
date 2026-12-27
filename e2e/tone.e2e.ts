@@ -5,9 +5,7 @@ const field = (page: Page) => page.getByRole("textbox", { name: "Text to read" }
 const read = (page: Page) => page.getByRole("button", { name: "Read tone" });
 const reading = (page: Page) => page.getByRole("region", { name: "Reading" });
 const tone = (page: Page, name: string) =>
-  reading(page)
-    .locator(".tl-reading-head .as-pill")
-    .filter({ hasText: new RegExp(`^${name}$`) });
+  reading(page).locator(".tl-reading-head").getByText(name, { exact: true });
 const fact = (page: Page, name: string) =>
   reading(page).locator(`dl.tl-facts div:has(dt:text-is("${name}")) dd`);
 
@@ -123,16 +121,19 @@ test("Clear empties the field and returns focus to it; a very long text still re
 });
 
 test("nothing typed is stored or sent", async ({ page }) => {
-  const sent: string[] = [];
-  page.on("request", (request) => {
-    if (request.method() !== "GET") sent.push(request.url());
-  });
   await open(page);
+  // From here on, nothing the visitor does may send a request of any kind, GET included.
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(`${request.method()} ${request.url()}`));
   await field(page).fill("private words, awful day");
   await read(page).click();
+  await expect(reading(page)).toContainText("awful");
+  expect(sent).toEqual([]);
   await page.reload();
   await expect(field(page)).toHaveValue(/The app is fast/);
-  expect(sent).toEqual([]);
+  // The reload itself fetches the page again, but never carries what was typed.
+  expect(sent.filter((entry) => /private|awful/i.test(entry))).toEqual([]);
+  expect(sent.filter((entry) => !entry.startsWith("GET "))).toEqual([]);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
 });
 
@@ -165,7 +166,9 @@ test.describe("missing page", () => {
       "x-content-type-options": "nosniff",
       "referrer-policy": "strict-origin-when-cross-origin",
     });
-    expect(home.headers()["content-security-policy"]).toContain("frame-ancestors");
+    expect(home.headers()["content-security-policy"]).toBe(
+      "frame-ancestors 'self' https://bookchaowalit.com https://*.bookchaowalit.com",
+    );
     const response = await page.goto("/no-such-page");
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
