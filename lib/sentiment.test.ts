@@ -33,6 +33,12 @@ describe("analyze", () => {
 });
 
 describe("negation scope", () => {
+  it("treats every common n't contraction as a negator", () => {
+    for (const text of ["I wouldn't recommend it", "we weren't happy", "they haven't been helpful", "it hasn't been good", "she hadn't enjoyed it", "you mustn't love it", "you needn't like it", "it ain't good"]) {
+      expect(analyze(text).label, text).toBe("negative");
+    }
+  });
+
   it("does not treat ordinary words ending in -nt as negators", () => {
     expect(analyze("I want a great client").contributions).toEqual([{ word: "great", value: 2 }]);
   });

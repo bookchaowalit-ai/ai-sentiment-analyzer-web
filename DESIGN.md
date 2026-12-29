@@ -15,7 +15,7 @@ overrides and `.tl-*` rules at the end of `app/globals.css`. Light is the white 
 
 ## Type
 
-`next/font` in `app/layout.tsx`: **Instrument Serif** (regular and italic) for the brand, the page title (first line
+The site's own copies (`public/fonts`, `app/fonts.css`, `app/fonts.ts`): **Instrument Serif** (regular and italic) for the brand, the page title (first line
 italic) and section titles; **Instrument Sans** for text; **Space Mono** for scores, counts, the eyebrow, pills,
 buttons, chips, links and the tone-bar scale.
 

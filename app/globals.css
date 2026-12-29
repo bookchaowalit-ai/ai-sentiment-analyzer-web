@@ -146,4 +146,5 @@ html, body { margin: 0; background: var(--as-bg); }
   .as-top::after { forced-color-adjust: none; background: CanvasText; height: 2px; bottom: -2px; }
   .as-brand::before, .as-foot::after, .tl-bar-track { forced-color-adjust: none; }
   .tl-reading { border-top-color: CanvasText; }
+  .tl-bar-marker { background: CanvasText; border-color: Canvas; }
 }
