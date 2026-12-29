@@ -104,7 +104,9 @@ html, body { margin: 0; background: var(--as-bg); }
 .as-top nav a { border-radius: 0; color: var(--tl-litmus); font-family: var(--tl-mono); font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .as-plain { border-radius: 0; color: var(--tl-litmus); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-.as-page { padding-top: clamp(40px, 7vw, 72px); }
+/* On a short page (not found) the footer stays at the bottom, so no graph paper shows under it. */
+.as { display: flex; flex-direction: column; }
+.as-page { flex: 1 0 auto; padding-top: clamp(40px, 7vw, 72px); }
 .as-eyebrow { color: var(--tl-litmus); font-family: var(--tl-mono); font-size: 13px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
 .as-intro h1 { font-family: var(--tl-serif); font-size: clamp(42px, 7vw, 72px); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
 .as-intro h1::first-line { font-style: italic; }
