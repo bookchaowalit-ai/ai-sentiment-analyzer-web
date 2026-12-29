@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { geistSans, preloadFonts } from "./fonts";
+import { instrumentSerif, instrumentSans, spaceMono, preloadFonts } from "./fonts";
 import { SITE_URL, SOCIAL_CARD } from "@/lib/site";
 import "./globals.css";
 
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  preloadFonts(geistSans);
+  preloadFonts(instrumentSerif, instrumentSans, spaceMono);
   return (
-    <html lang="en" className={geistSans.variable}>
+    <html lang="en" className={`${instrumentSerif.variable} ${instrumentSans.variable} ${spaceMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -8,6 +8,7 @@ import RootLayout from "@/app/layout";
 import { SAMPLE, SAMPLES } from "@/components/tone-bench";
 import { analyze } from "@/lib/sentiment";
 
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: Root;
@@ -195,9 +196,9 @@ describe("layout and metadata", () => {
     vi.unstubAllEnvs();
   });
 
-  it("uses Geist on <html>", () => {
+  it("puts Instrument Serif, Instrument Sans and Space Mono on <html>", () => {
     const html = renderToString(<RootLayout><p>child</p></RootLayout>);
-    expect(html).toContain('<html lang="en" class="ff-geist-sans">');
+    expect(html).toContain('<html lang="en" class="ff-tl-serif ff-tl-sans ff-space-mono">');
   });
 
   it("defaults to the site's own domain when NEXT_PUBLIC_SITE_URL is unset", async () => {
