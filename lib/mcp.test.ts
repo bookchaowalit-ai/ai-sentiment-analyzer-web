@@ -29,3 +29,11 @@ describe("handleRpc", () => {
     expect(handleRpc({ jsonrpc: "2.0", method: "notifications/initialized" }, app)).toBeNull();
   });
 });
+
+describe("notifications", () => {
+  it("gets no reply for a request without an id, whatever its method", () => {
+    for (const method of ["ping", "initialize", "tools/list", "tools/call"]) {
+      expect(handleRpc({ jsonrpc: "2.0", method }, app), method).toBeNull();
+    }
+  });
+});
